@@ -1,0 +1,2148 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Syne for headings (geometric, editorial), DM Mono for tags/labels -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ============================================================
+       DESIGN TOKENS — edit these to retheme the whole site
+    ============================================================ */
+      :root {
+        --accent: #6366f1;
+        --accent-dim: #4f52d4;
+        --accent-glow: rgba(99, 102, 241, 0.35);
+
+        /* Dark theme (default) */
+        --bg: #0a0a0f;
+        --bg2: #111118;
+        --bg3: #1a1a26;
+        --surface: #16161f;
+        --surface2: #1f1f2e;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-hover: rgba(99, 102, 241, 0.4);
+        --text: #e8e8f0;
+        --text2: #8888aa;
+        --text3: #55556a;
+
+        --radius: 14px;
+        --radius-sm: 8px;
+        --radius-pill: 999px;
+        --transition: 300ms ease-out;
+        --font-head: "Syne", sans-serif;
+        --font-body: "DM Sans", sans-serif;
+        --font-mono: "DM Mono", monospace;
+
+        --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        --card-hover:
+          0 8px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border-hover);
+      }
+
+      /* Light theme overrides */
+      [data-theme="light"] {
+        --bg: #f4f4f8;
+        --bg2: #eeeef4;
+        --bg3: #e4e4ec;
+        --surface: #ffffff;
+        --surface2: #f0f0f8;
+        --border: rgba(0, 0, 0, 0.07);
+        --border-hover: rgba(99, 102, 241, 0.45);
+        --text: #1a1a2e;
+        --text2: #555577;
+        --text3: #aaaacc;
+        --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+        --card-hover:
+          0 8px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px var(--border-hover);
+      }
+
+      /* ============================================================
+       RESET & BASE
+    ============================================================ */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-body);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        transition:
+          background var(--transition),
+          color var(--transition);
+        overflow-x: hidden;
+      }
+
+      /* Subtle noise texture overlay */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.6;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+        font: inherit;
+        color: inherit;
+      }
+
+      /* ============================================================
+       SCROLLBAR
+    ============================================================ */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 99px;
+      }
+
+      /* ============================================================
+       LAYOUT WRAPPER
+    ============================================================ */
+      .wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ============================================================
+       NAVIGATION BAR
+    ============================================================ */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(10, 10, 15, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        transition: background var(--transition);
+      }
+      [data-theme="light"] nav {
+        background: rgba(244, 244, 248, 0.85);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 60px;
+        gap: 16px;
+      }
+
+      .nav-logo {
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .nav-logo span {
+        color: var(--accent);
+      }
+
+      /* View mode toggle pills */
+      .view-toggle {
+        display: flex;
+        background: var(--surface);
+        border-radius: var(--radius-pill);
+        padding: 3px;
+        gap: 2px;
+        border: 1px solid var(--border);
+      }
+      .view-btn {
+        padding: 5px 14px;
+        border-radius: var(--radius-pill);
+        font-size: 0.78rem;
+        font-family: var(--font-mono);
+        font-weight: 500;
+        color: var(--text2);
+        transition: all var(--transition);
+        white-space: nowrap;
+      }
+      .view-btn.active {
+        background: var(--accent);
+        color: #fff;
+      }
+      .view-btn:hover:not(.active) {
+        color: var(--text);
+        background: var(--surface2);
+      }
+
+      /* Theme + sort controls */
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .sort-select {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text2);
+        border-radius: var(--radius-sm);
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        font-family: var(--font-mono);
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+      .sort-select:hover {
+        border-color: var(--border-hover);
+      }
+
+      .theme-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all var(--transition);
+      }
+      .theme-btn:hover {
+        border-color: var(--border-hover);
+        background: var(--surface2);
+      }
+
+      /* ============================================================
+       HERO SECTION
+    ============================================================ */
+      .hero {
+        padding: 90px 0 70px;
+        position: relative;
+      }
+
+      /* Glowing orb behind hero text */
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 600px;
+        height: 300px;
+        background: radial-gradient(
+          ellipse,
+          var(--accent-glow) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 16px;
+        opacity: 0;
+        transform: translateY(16px);
+        animation: fadeUp 0.6s ease-out 0.1s forwards;
+      }
+
+      .hero-name {
+        font-family: var(--font-head);
+        font-size: clamp(2.8rem, 7vw, 5.5rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text);
+        margin-bottom: 16px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.6s ease-out 0.2s forwards;
+      }
+      .hero-name .line2 {
+        color: var(--text3);
+      }
+
+      .hero-bio {
+        max-width: 520px;
+        font-size: 1.05rem;
+        font-weight: 300;
+        color: var(--text2);
+        line-height: 1.7;
+        margin-bottom: 32px;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.6s ease-out 0.3s forwards;
+      }
+
+      .hero-links {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.6s ease-out 0.4s forwards;
+      }
+
+      .hero-link {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text2);
+        transition: all var(--transition);
+      }
+      .hero-link:hover {
+        border-color: var(--border-hover);
+        color: var(--text);
+        background: var(--surface2);
+        transform: translateY(-2px);
+      }
+      .hero-link.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .hero-link.primary:hover {
+        background: var(--accent-dim);
+        border-color: var(--accent-dim);
+      }
+
+      /* ============================================================
+       FILTER BAR
+    ============================================================ */
+      .filter-section {
+        padding: 0 0 32px;
+      }
+
+      .filter-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text3);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      .filter-tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tag-filter {
+        padding: 5px 14px;
+        border-radius: var(--radius-pill);
+        font-size: 0.78rem;
+        font-family: var(--font-mono);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text2);
+        transition: all var(--transition);
+      }
+      .tag-filter:hover {
+        border-color: var(--border-hover);
+        color: var(--text);
+      }
+      .tag-filter.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      /* ============================================================
+       VIEWS CONTAINER
+    ============================================================ */
+      #views-container {
+        min-height: 60vh;
+      }
+
+      /* ============================================================
+       GRID VIEW
+    ============================================================ */
+      #grid-view {
+        display: none;
+        /* CSS columns for masonry effect */
+        columns: 3;
+        column-gap: 20px;
+        padding-bottom: 80px;
+      }
+      #grid-view.active {
+        display: block;
+      }
+
+      @media (max-width: 900px) {
+        #grid-view {
+          columns: 2;
+        }
+      }
+      @media (max-width: 580px) {
+        #grid-view {
+          columns: 1;
+        }
+      }
+
+      /* Card is the flip container */
+      .grid-card {
+        break-inside: avoid;
+        margin-bottom: 20px;
+        perspective: 1000px;
+        cursor: pointer;
+      }
+
+      /* Featured 2x wide in grid — we handle via JS adding a class */
+      .grid-card.featured {
+        /* Can't truly span columns in CSS columns, so we make it taller */
+      }
+
+      .flip-inner {
+        position: relative;
+        width: 100%;
+        border-radius: var(--radius);
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .grid-card:hover .flip-inner {
+        transform: rotateY(180deg);
+      }
+
+      .flip-front,
+      .flip-back {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .flip-back {
+        position: absolute;
+        inset: 0;
+        transform: rotateY(180deg);
+        background: var(--surface2);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px;
+      }
+
+      /* Thumbnail area */
+      .card-thumb {
+        width: 100%;
+        aspect-ratio: 16/10;
+        object-fit: cover;
+        display: block;
+      }
+      .card-thumb-fallback {
+        width: 100%;
+        aspect-ratio: 16/10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-head);
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: -0.02em;
+      }
+
+      .card-body {
+        padding: 18px 20px 20px;
+        background: var(--surface);
+      }
+      .card-title {
+        font-family: var(--font-head);
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+      }
+      .card-desc {
+        font-size: 0.83rem;
+        color: var(--text2);
+        line-height: 1.6;
+        margin-bottom: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .card-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .tag-pill {
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 0.7rem;
+        font-family: var(--font-mono);
+        background: var(--bg3);
+        color: var(--text3);
+        border: 1px solid var(--border);
+      }
+      .tag-pill.accent {
+        background: var(--accent-glow);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      /* Flip back content */
+      .flip-back-title {
+        font-family: var(--font-head);
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      .flip-back-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+      .flip-back-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 0.82rem;
+        font-weight: 500;
+        transition: all var(--transition);
+        border: 1px solid var(--border);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .btn-primary:hover {
+        background: var(--accent-dim);
+      }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--text2);
+      }
+      .btn-ghost:hover {
+        background: var(--bg3);
+        color: var(--text);
+      }
+
+      /* Copy-link icon on cards */
+      .copy-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #fff;
+        opacity: 0;
+        transition: opacity var(--transition);
+        z-index: 5;
+      }
+      .flip-front:hover .copy-btn {
+        opacity: 1;
+      }
+      .copy-btn:hover {
+        background: var(--accent);
+      }
+
+      /* Featured badge */
+      .featured-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 0.68rem;
+        font-family: var(--font-mono);
+        background: var(--accent);
+        color: #fff;
+        z-index: 5;
+      }
+
+      /* Year label */
+      .year-label {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text3);
+        margin-bottom: 4px;
+      }
+
+      /* ============================================================
+       LIST VIEW
+    ============================================================ */
+      #list-view {
+        display: none;
+        padding-bottom: 80px;
+      }
+      #list-view.active {
+        display: block;
+      }
+
+      .list-item {
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+        transition: background var(--transition);
+      }
+      .list-item:first-child {
+        border-top: 1px solid var(--border);
+      }
+      .list-item:hover {
+        background: var(--surface);
+      }
+
+      .list-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 0;
+        cursor: pointer;
+      }
+      @media (max-width: 640px) {
+        .list-row {
+          grid-template-columns: 1fr auto;
+        }
+        .list-year {
+          display: none;
+        }
+      }
+
+      .list-left {
+        min-width: 0;
+      }
+      .list-title {
+        font-family: var(--font-head);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+      }
+      .list-tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .list-year {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text3);
+        white-space: nowrap;
+      }
+
+      .list-icons {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .list-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        transition: all var(--transition);
+        color: var(--text2);
+      }
+      .list-icon-btn:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      /* Expand chevron */
+      .expand-icon {
+        font-size: 0.75rem;
+        color: var(--text3);
+        transition: transform var(--transition);
+      }
+      .list-item.expanded .expand-icon {
+        transform: rotate(180deg);
+      }
+
+      /* Inline iframe preview */
+      .list-preview {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .list-item.expanded .list-preview {
+        max-height: 480px;
+      }
+
+      .list-preview-inner {
+        padding: 0 0 20px;
+      }
+      .list-preview iframe {
+        width: 100%;
+        height: 380px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .list-preview-placeholder {
+        width: 100%;
+        height: 200px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+        color: var(--text3);
+        font-size: 0.85rem;
+      }
+
+      /* ============================================================
+       SWIPE VIEW — THE STAR FEATURE
+    ============================================================ */
+      #swipe-view {
+        display: none;
+        padding-bottom: 80px;
+      }
+      #swipe-view.active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .swipe-instructions {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .swipe-hint {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text3);
+      }
+      .swipe-hint .arrow {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+      }
+
+      /* The stack area */
+      .swipe-stack-area {
+        position: relative;
+        width: min(420px, 94vw);
+        height: 580px;
+        margin: 0 auto;
+      }
+
+      /* Individual swipe cards */
+      .swipe-card {
+        position: absolute;
+        inset: 0;
+        border-radius: 20px;
+        overflow: hidden;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        /* Glassmorphism */
+        background: rgba(22, 22, 31, 0.75);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(255, 255, 255, 0.05);
+        transition:
+          transform 0.12s ease-out,
+          opacity 0.12s ease-out;
+        will-change: transform;
+      }
+      [data-theme="light"] .swipe-card {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      }
+      .swipe-card:active {
+        cursor: grabbing;
+      }
+
+      /* Depth effect for cards underneath */
+      .swipe-card[data-depth="1"] {
+        transform: translateY(10px) scale(0.97);
+        pointer-events: none;
+        opacity: 0.85;
+      }
+      .swipe-card[data-depth="2"] {
+        transform: translateY(20px) scale(0.94);
+        pointer-events: none;
+        opacity: 0.6;
+      }
+      .swipe-card[data-depth="3"] {
+        transform: translateY(30px) scale(0.91);
+        pointer-events: none;
+        opacity: 0.35;
+      }
+
+      .swipe-card-thumb {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .swipe-card-thumb-fallback {
+        width: 100%;
+        height: 240px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-head);
+        font-size: 2rem;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.25);
+        letter-spacing: -0.03em;
+      }
+
+      .swipe-card-body {
+        padding: 22px 24px;
+      }
+      .swipe-card-title {
+        font-family: var(--font-head);
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 10px;
+        color: var(--text);
+      }
+      .swipe-card-desc {
+        font-size: 0.87rem;
+        color: var(--text2);
+        line-height: 1.65;
+        margin-bottom: 16px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .swipe-card-tags {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+
+      /* Action overlays that appear while swiping */
+      .swipe-label {
+        position: absolute;
+        top: 28px;
+        padding: 7px 18px;
+        border-radius: var(--radius-pill);
+        font-family: var(--font-head);
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        border: 3px solid;
+        opacity: 0;
+        transition: opacity 0.1s;
+        z-index: 10;
+        pointer-events: none;
+      }
+      .swipe-label-left {
+        left: 24px;
+        color: #f87171;
+        border-color: #f87171;
+        background: rgba(248, 113, 113, 0.12);
+      }
+      .swipe-label-right {
+        right: 24px;
+        color: #34d399;
+        border-color: #34d399;
+        background: rgba(52, 211, 153, 0.12);
+      }
+      .swipe-label-up {
+        left: 50%;
+        transform: translateX(-50%);
+        top: 16px;
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-glow);
+      }
+
+      /* Progress indicator */
+      .swipe-progress {
+        margin-top: 32px;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--text3);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .progress-bar {
+        width: 120px;
+        height: 3px;
+        background: var(--surface2);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 99px;
+        transition: width 0.4s ease-out;
+      }
+
+      /* Empty state */
+      .swipe-empty {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 580px;
+        gap: 16px;
+        text-align: center;
+      }
+      .swipe-empty.visible {
+        display: flex;
+      }
+      .swipe-empty-emoji {
+        font-size: 3rem;
+        margin-bottom: 8px;
+      }
+      .swipe-empty h3 {
+        font-family: var(--font-head);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .swipe-empty p {
+        color: var(--text2);
+        font-size: 0.9rem;
+      }
+      .replay-btn {
+        margin-top: 8px;
+        padding: 11px 24px;
+        background: var(--accent);
+        color: #fff;
+        border-radius: var(--radius-pill);
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all var(--transition);
+      }
+      .replay-btn:hover {
+        background: var(--accent-dim);
+        transform: scale(1.04);
+      }
+
+      /* ============================================================
+       FLOATING CONTACT BUTTON
+    ============================================================ */
+      .contact-fab {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 20px;
+        background: var(--accent);
+        color: #fff;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 600;
+        box-shadow: 0 4px 24px var(--accent-glow);
+        transition: all var(--transition);
+        animation: fabPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s both;
+      }
+      .contact-fab:hover {
+        background: var(--accent-dim);
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 8px 32px var(--accent-glow);
+      }
+
+      /* ============================================================
+       SCROLL ENTRANCE ANIMATIONS
+    ============================================================ */
+      .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+          opacity 0.55s ease-out,
+          transform 0.55s ease-out;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ============================================================
+       EMPTY FILTER STATE
+    ============================================================ */
+      .no-results {
+        display: none;
+        padding: 80px 0;
+        text-align: center;
+        color: var(--text3);
+      }
+      .no-results.visible {
+        display: block;
+      }
+      .no-results h3 {
+        font-family: var(--font-head);
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      /* ============================================================
+       TOAST NOTIFICATION (copy link feedback)
+    ============================================================ */
+      .toast {
+        position: fixed;
+        bottom: 90px;
+        right: 28px;
+        background: var(--surface2);
+        border: 1px solid var(--border-hover);
+        color: var(--text);
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        font-size: 0.82rem;
+        font-family: var(--font-mono);
+        z-index: 300;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.3s ease-out;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ============================================================
+       FOOTER
+    ============================================================ */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 32px 0;
+        margin-top: 20px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text3);
+      }
+
+      /* ============================================================
+       KEYFRAME ANIMATIONS
+    ============================================================ */
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fabPop {
+        from {
+          opacity: 0;
+          transform: scale(0.7);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes eject {
+        to {
+          opacity: 0;
+          transform: translateX(var(--eject-x)) translateY(var(--eject-y))
+            rotate(var(--eject-rot));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============================================================
+       NAV BAR
+       Edit .nav-logo to change what shows in the top-left corner.
+  ============================================================ -->
+    <nav>
+      <div class="wrapper nav-inner">
+        <div class="nav-logo"><span id="nav-name">Portfolio</span></div>
+
+        <!-- View mode switcher -->
+        <div class="view-toggle" role="tablist" aria-label="View mode">
+          <button class="view-btn active" data-view="grid" role="tab">
+            ⊞ Grid
+          </button>
+          <button class="view-btn" data-view="list" role="tab">☰ List</button>
+          <button class="view-btn" data-view="swipe" role="tab">◈ Swipe</button>
+        </div>
+
+        <div class="nav-right">
+          <!-- Sort select -->
+          <select
+            class="sort-select"
+            id="sort-select"
+            aria-label="Sort projects"
+          >
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="az">A → Z</option>
+          </select>
+          <!-- Light/Dark toggle -->
+          <button
+            class="theme-btn"
+            id="theme-btn"
+            aria-label="Toggle theme"
+            title="Toggle theme"
+          >
+            ⊙
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ============================================================
+       HERO SECTION
+       Content is injected from projects.json → config
+  ============================================================ -->
+    <section class="hero">
+      <div class="wrapper hero-content">
+        <p class="hero-eyebrow" id="hero-eyebrow">Available for work</p>
+        <h1 class="hero-name" id="hero-name">Loading…</h1>
+        <p class="hero-bio" id="hero-bio"></p>
+        <div class="hero-links" id="hero-links"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+       MAIN CONTENT AREA
+  ============================================================ -->
+    <main class="wrapper">
+      <!-- Filter bar — tags are generated from all project tags -->
+      <section class="filter-section" id="filter-section">
+        <p class="filter-label">Filter by tech</p>
+        <div class="filter-tags" id="filter-tags"></div>
+      </section>
+
+      <!-- No results message -->
+      <div class="no-results" id="no-results">
+        <h3>No projects match that filter</h3>
+        <p>Try a different tag or clear the filter.</p>
+      </div>
+
+      <!-- Three view containers -->
+      <div id="views-container">
+        <!-- GRID VIEW -->
+        <div id="grid-view" role="tabpanel"></div>
+
+        <!-- LIST VIEW -->
+        <div id="list-view" role="tabpanel"></div>
+
+        <!-- SWIPE VIEW -->
+        <div id="swipe-view" role="tabpanel">
+          <!-- Instruction hints -->
+          <div class="swipe-instructions" id="swipe-instructions">
+            <span class="swipe-hint"
+              ><span class="arrow">←</span> Open live</span
+            >
+            <span class="swipe-hint"><span class="arrow">→</span> Next</span>
+            <span class="swipe-hint"
+              ><span class="arrow">↑</span> Open repo</span
+            >
+          </div>
+
+          <!-- Stack area: cards are injected here -->
+          <div class="swipe-stack-area" id="swipe-stack"></div>
+
+          <!-- Empty state shown when all cards are gone -->
+          <div class="swipe-empty" id="swipe-empty">
+            <div class="swipe-empty-emoji">🎉</div>
+            <h3>You've seen it all!</h3>
+            <p>Want to go through them again?</p>
+            <button class="replay-btn" id="replay-btn">
+              Reshuffle & replay
+            </button>
+          </div>
+
+          <!-- Progress bar + counter -->
+          <div class="swipe-progress" id="swipe-progress">
+            <span id="swipe-counter">0 / 0</span>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /views-container -->
+    </main>
+
+    <!-- Floating contact button — always visible -->
+    <a
+      class="contact-fab"
+      id="contact-fab"
+      href="mailto:hello@example.com"
+      aria-label="Send email"
+    >
+      ✉ Contact me
+    </a>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">Link copied!</div>
+
+    <footer>
+      <div class="wrapper">
+        <span id="footer-name">Portfolio</span> — built with vanilla HTML, CSS &
+        JS. Edit <code>projects.json</code> to update everything.
+      </div>
+    </footer>
+
+    <!-- ============================================================
+       JAVASCRIPT — all portfolio logic lives here
+       The code is split into clearly labelled sections.
+  ============================================================ -->
+    <script>
+      // ============================================================
+      // SECTION 1: STATE — the single source of truth
+      // ============================================================
+      let allProjects = []; // all projects from JSON
+      let filteredProjects = []; // after tag + sort filters
+      let activeView = "grid"; // 'grid' | 'list' | 'swipe'
+      let activeTags = new Set(); // currently selected filter tags
+      let sortMode = "newest"; // 'newest' | 'oldest' | 'az'
+      let config = {}; // from projects.json → config
+
+      // Swipe state
+      let swipeDeck = []; // projects left in swipe stack
+      let swipeIndex = 0; // how many have been swiped away
+      let swipeTotal = 0; // total for progress
+
+      // ============================================================
+      // SECTION 2: UTILITY FUNCTIONS
+      // ============================================================
+
+      /**
+       * Generates a beautiful CSS gradient from a string (project title).
+       * Uses a simple hash so the same title always gives the same gradient.
+       */
+      function titleToGradient(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          hash = str.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        // Convert hash segments to HSL colours
+        const h1 = Math.abs(hash % 360);
+        const h2 = (h1 + 40 + Math.abs((hash >> 8) % 60)) % 360;
+        const s = 55 + Math.abs(hash % 25);
+        const l = 35 + Math.abs((hash >> 4) % 20);
+        return `linear-gradient(135deg, hsl(${h1},${s}%,${l}%) 0%, hsl(${h2},${s}%,${l + 15}%) 100%)`;
+      }
+
+      /**
+       * Returns an <img> element if url is present, or a gradient div fallback.
+       * @param {string} url  - thumbnail URL (may be empty string)
+       * @param {string} title - project title (for gradient + alt text)
+       * @param {string} extraClass - CSS class to add
+       */
+      function makeThumbnail(url, title, extraClass) {
+        if (url) {
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = title;
+          img.className = extraClass;
+          // On image load error, replace with gradient fallback
+          img.onerror = () => {
+            const div = makeGradientFallback(
+              title,
+              extraClass
+                .replace("card-thumb", "card-thumb-fallback")
+                .replace("swipe-card-thumb", "swipe-card-thumb-fallback"),
+            );
+            img.replaceWith(div);
+          };
+          return img;
+        }
+        return makeGradientFallback(
+          title,
+          extraClass
+            .replace("card-thumb", "card-thumb-fallback")
+            .replace("swipe-card-thumb", "swipe-card-thumb-fallback"),
+        );
+      }
+
+      function makeGradientFallback(title, className) {
+        const div = document.createElement("div");
+        div.className = className;
+        div.style.background = titleToGradient(title);
+        // Show first letter(s) of each word
+        div.textContent = title
+          .split(" ")
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 3)
+          .toUpperCase();
+        return div;
+      }
+
+      /** Show a brief toast message (used for "Link copied!") */
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      /** Copy text to clipboard, show toast */
+      function copyToClipboard(text) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast("Link copied! 🔗"));
+      }
+
+      /** Apply sort + tag filters, then re-render the active view */
+      function applyFilters() {
+        // 1. Start from all projects
+        let result = [...allProjects];
+
+        // 2. Tag filter — keep projects that include ALL active tags
+        if (activeTags.size > 0) {
+          result = result.filter((p) =>
+            [...activeTags].every((t) => p.tags.includes(t)),
+          );
+        }
+
+        // 3. Sort
+        if (sortMode === "newest") result.sort((a, b) => b.year - a.year);
+        else if (sortMode === "oldest") result.sort((a, b) => a.year - b.year);
+        else if (sortMode === "az")
+          result.sort((a, b) => a.title.localeCompare(b.title));
+
+        filteredProjects = result;
+
+        // 4. Show/hide "no results" message
+        document
+          .getElementById("no-results")
+          .classList.toggle("visible", result.length === 0);
+
+        // 5. Re-render the current view
+        if (activeView === "grid") renderGrid();
+        else if (activeView === "list") renderList();
+        else if (activeView === "swipe") initSwipe();
+      }
+
+      // ============================================================
+      // SECTION 3: GRID VIEW RENDERER
+      // ============================================================
+      function renderGrid() {
+        const container = document.getElementById("grid-view");
+        container.innerHTML = "";
+
+        filteredProjects.forEach((project, i) => {
+          // Create the outer flip card container
+          const card = document.createElement("div");
+          card.className = `grid-card reveal${project.featured ? " featured" : ""}`;
+          card.style.transitionDelay = `${i * 40}ms`; // stagger reveal
+
+          // ---- FRONT FACE ----
+          const front = document.createElement("div");
+          front.className = "flip-front";
+
+          // Thumbnail
+          const thumb = makeThumbnail(
+            project.thumbnail,
+            project.title,
+            "card-thumb",
+          );
+          front.appendChild(thumb);
+
+          // Featured badge
+          if (project.featured) {
+            const badge = document.createElement("span");
+            badge.className = "featured-badge";
+            badge.textContent = "★ Featured";
+            front.appendChild(badge);
+          }
+
+          // Copy-link button
+          if (project.liveUrl) {
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "copy-btn";
+            copyBtn.title = "Copy live URL";
+            copyBtn.innerHTML = "⎘";
+            copyBtn.addEventListener("click", (e) => {
+              e.stopPropagation(); // don't trigger the flip
+              copyToClipboard(project.liveUrl);
+            });
+            front.appendChild(copyBtn);
+          }
+
+          // Card body
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const year = document.createElement("p");
+          year.className = "year-label";
+          year.textContent = project.year;
+          body.appendChild(year);
+
+          const title = document.createElement("h3");
+          title.className = "card-title";
+          title.textContent = project.title;
+          body.appendChild(title);
+
+          const desc = document.createElement("p");
+          desc.className = "card-desc";
+          desc.textContent = project.description;
+          body.appendChild(desc);
+
+          const tags = document.createElement("div");
+          tags.className = "card-tags";
+          project.tags.forEach((tag) => {
+            const pill = document.createElement("span");
+            pill.className = "tag-pill";
+            pill.textContent = tag;
+            tags.appendChild(pill);
+          });
+          body.appendChild(tags);
+
+          front.appendChild(body);
+
+          // ---- BACK FACE ----
+          const back = document.createElement("div");
+          back.className = "flip-back";
+
+          const backTitle = document.createElement("h3");
+          backTitle.className = "flip-back-title";
+          backTitle.textContent = project.title;
+          back.appendChild(backTitle);
+
+          const backTags = document.createElement("div");
+          backTags.className = "flip-back-tags";
+          project.tags.forEach((tag) => {
+            const pill = document.createElement("span");
+            pill.className = "tag-pill accent";
+            pill.textContent = tag;
+            backTags.appendChild(pill);
+          });
+          back.appendChild(backTags);
+
+          const backDesc = document.createElement("p");
+          backDesc.style.cssText =
+            "font-size:.85rem;color:var(--text2);line-height:1.6;flex:1;";
+          backDesc.textContent = project.description;
+          back.appendChild(backDesc);
+
+          const actions = document.createElement("div");
+          actions.className = "flip-back-actions";
+          if (project.liveUrl) {
+            const liveBtn = document.createElement("a");
+            liveBtn.className = "btn btn-primary";
+            liveBtn.href = project.liveUrl;
+            liveBtn.target = "_blank";
+            liveBtn.rel = "noopener";
+            liveBtn.innerHTML = "↗ Live";
+            actions.appendChild(liveBtn);
+          }
+          if (project.repoUrl) {
+            const repoBtn = document.createElement("a");
+            repoBtn.className = "btn btn-ghost";
+            repoBtn.href = project.repoUrl;
+            repoBtn.target = "_blank";
+            repoBtn.rel = "noopener";
+            repoBtn.innerHTML = "{ } Repo";
+            actions.appendChild(repoBtn);
+          }
+          back.appendChild(actions);
+
+          // ---- ASSEMBLE ----
+          const inner = document.createElement("div");
+          inner.className = "flip-inner";
+          inner.appendChild(front);
+          inner.appendChild(back);
+          card.appendChild(inner);
+
+          container.appendChild(card);
+        });
+
+        // Trigger scroll-reveal for newly added cards
+        setupReveal();
+      }
+
+      // ============================================================
+      // SECTION 4: LIST VIEW RENDERER
+      // ============================================================
+      function renderList() {
+        const container = document.getElementById("list-view");
+        container.innerHTML = "";
+
+        filteredProjects.forEach((project, i) => {
+          const item = document.createElement("div");
+          item.className = "list-item reveal";
+          item.style.transitionDelay = `${i * 30}ms`;
+
+          // Row (always visible)
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.setAttribute("role", "button");
+          row.setAttribute("tabindex", "0");
+          row.setAttribute("aria-expanded", "false");
+
+          const left = document.createElement("div");
+          left.className = "list-left";
+          const titleEl = document.createElement("h3");
+          titleEl.className = "list-title";
+          titleEl.textContent = project.title;
+          left.appendChild(titleEl);
+          const tagsEl = document.createElement("div");
+          tagsEl.className = "list-tags";
+          project.tags.forEach((t) => {
+            const pill = document.createElement("span");
+            pill.className = "tag-pill";
+            pill.textContent = t;
+            tagsEl.appendChild(pill);
+          });
+          left.appendChild(tagsEl);
+          row.appendChild(left);
+
+          const yearEl = document.createElement("span");
+          yearEl.className = "list-year";
+          yearEl.textContent = project.year;
+          row.appendChild(yearEl);
+
+          const icons = document.createElement("div");
+          icons.className = "list-icons";
+
+          if (project.liveUrl) {
+            const liveIcon = document.createElement("a");
+            liveIcon.className = "list-icon-btn";
+            liveIcon.href = project.liveUrl;
+            liveIcon.target = "_blank";
+            liveIcon.rel = "noopener";
+            liveIcon.title = "Open live site";
+            liveIcon.innerHTML = "↗";
+            liveIcon.addEventListener("click", (e) => e.stopPropagation());
+            icons.appendChild(liveIcon);
+          }
+          if (project.repoUrl) {
+            const repoIcon = document.createElement("a");
+            repoIcon.className = "list-icon-btn";
+            repoIcon.href = project.repoUrl;
+            repoIcon.target = "_blank";
+            repoIcon.rel = "noopener";
+            repoIcon.title = "Open repository";
+            repoIcon.innerHTML = "{ }";
+            repoIcon.addEventListener("click", (e) => e.stopPropagation());
+            icons.appendChild(repoIcon);
+          }
+          if (project.liveUrl) {
+            const copyIcon = document.createElement("button");
+            copyIcon.className = "list-icon-btn";
+            copyIcon.title = "Copy live URL";
+            copyIcon.innerHTML = "⎘";
+            copyIcon.addEventListener("click", (e) => {
+              e.stopPropagation();
+              copyToClipboard(project.liveUrl);
+            });
+            icons.appendChild(copyIcon);
+          }
+
+          // Expand chevron
+          const chevron = document.createElement("span");
+          chevron.className = "expand-icon";
+          chevron.innerHTML = "▾";
+          icons.appendChild(chevron);
+
+          row.appendChild(icons);
+
+          // Preview panel (expanded on click)
+          const preview = document.createElement("div");
+          preview.className = "list-preview";
+          const previewInner = document.createElement("div");
+          previewInner.className = "list-preview-inner";
+
+          if (project.liveUrl) {
+            const iframe = document.createElement("iframe");
+            iframe.src = ""; // loaded lazily on expand
+            iframe.dataset.src = project.liveUrl;
+            iframe.title = project.title + " live preview";
+            iframe.loading = "lazy";
+            iframe.sandbox = "allow-scripts allow-same-origin";
+            previewInner.appendChild(iframe);
+          } else {
+            const placeholder = document.createElement("div");
+            placeholder.className = "list-preview-placeholder";
+            placeholder.innerHTML = `<span style="font-size:2rem">📦</span><span>No live URL — <a href="${project.repoUrl || "#"}" target="_blank" style="color:var(--accent)">view the repo</a></span>`;
+            previewInner.appendChild(placeholder);
+          }
+          preview.appendChild(previewInner);
+
+          // Toggle expand on click
+          let iframeLoaded = false;
+          const toggleExpand = () => {
+            const expanded = item.classList.toggle("expanded");
+            row.setAttribute("aria-expanded", expanded);
+            if (expanded && !iframeLoaded && project.liveUrl) {
+              // Lazily load the iframe only when row is first expanded
+              const iframe = previewInner.querySelector("iframe");
+              if (iframe) {
+                iframe.src = iframe.dataset.src;
+                iframeLoaded = true;
+              }
+            }
+          };
+          row.addEventListener("click", toggleExpand);
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") toggleExpand();
+          });
+
+          item.appendChild(row);
+          item.appendChild(preview);
+          container.appendChild(item);
+        });
+
+        setupReveal();
+      }
+
+      // ============================================================
+      // SECTION 5: SWIPE VIEW — the fun one
+      // ============================================================
+
+      /**
+       * (Re-)initialise the swipe deck with the current filteredProjects.
+       * Called when switching to swipe view or on replay.
+       */
+      function initSwipe() {
+        swipeDeck = [...filteredProjects]; // copy array
+        swipeIndex = 0;
+        swipeTotal = swipeDeck.length;
+
+        renderSwipeStack();
+        updateSwipeProgress();
+        document.getElementById("swipe-empty").classList.remove("visible");
+        document.getElementById("swipe-progress").style.display =
+          swipeTotal === 0 ? "none" : "flex";
+      }
+
+      /** Render the visible top ~4 cards of the deck */
+      function renderSwipeStack() {
+        const stack = document.getElementById("swipe-stack");
+        stack.innerHTML = "";
+
+        if (swipeDeck.length === 0) {
+          showSwipeEmpty();
+          return;
+        }
+
+        // Render up to 4 cards, bottom-first so top card renders last (on top in DOM)
+        const visible = swipeDeck.slice(0, Math.min(4, swipeDeck.length));
+        visible.reverse().forEach((project, depth) => {
+          const realDepth = visible.length - 1 - depth;
+          const card = buildSwipeCard(project, realDepth);
+          stack.appendChild(card);
+        });
+
+        // Make the top card (depth 0) draggable
+        const topCard = stack.querySelector('[data-depth="0"]');
+        if (topCard) attachDragHandlers(topCard, swipeDeck[0]);
+      }
+
+      /** Build a single swipe card DOM element */
+      function buildSwipeCard(project, depth) {
+        const card = document.createElement("div");
+        card.className = "swipe-card";
+        card.dataset.depth = depth;
+
+        const thumb = makeThumbnail(
+          project.thumbnail,
+          project.title,
+          "swipe-card-thumb",
+        );
+        card.appendChild(thumb);
+
+        const body = document.createElement("div");
+        body.className = "swipe-card-body";
+
+        const title = document.createElement("h2");
+        title.className = "swipe-card-title";
+        title.textContent = project.title;
+        body.appendChild(title);
+
+        const desc = document.createElement("p");
+        desc.className = "swipe-card-desc";
+        desc.textContent = project.description;
+        body.appendChild(desc);
+
+        const tagsDiv = document.createElement("div");
+        tagsDiv.className = "swipe-card-tags";
+        project.tags.forEach((tag) => {
+          const pill = document.createElement("span");
+          pill.className = "tag-pill";
+          pill.textContent = tag;
+          tagsDiv.appendChild(pill);
+        });
+        body.appendChild(tagsDiv);
+        card.appendChild(body);
+
+        // Action labels (shown while dragging)
+        const leftLabel = document.createElement("div");
+        leftLabel.className = "swipe-label swipe-label-left";
+        leftLabel.textContent = "LIVE ↗";
+        card.appendChild(leftLabel);
+
+        const rightLabel = document.createElement("div");
+        rightLabel.className = "swipe-label swipe-label-right";
+        rightLabel.textContent = "NEXT →";
+        card.appendChild(rightLabel);
+
+        const upLabel = document.createElement("div");
+        upLabel.className = "swipe-label swipe-label-up";
+        upLabel.textContent = "↑ REPO";
+        card.appendChild(upLabel);
+
+        return card;
+      }
+
+      /** Attach mouse + touch drag handlers to the top swipe card */
+      function attachDragHandlers(card, project) {
+        let startX = 0,
+          startY = 0;
+        let currentX = 0,
+          currentY = 0;
+        let isDragging = false;
+
+        const THRESHOLD = 80; // px to trigger action
+
+        const onStart = (e) => {
+          isDragging = true;
+          const point = e.touches ? e.touches[0] : e;
+          startX = point.clientX;
+          startY = point.clientY;
+          card.style.transition = "none"; // disable transition while dragging
+        };
+
+        const onMove = (e) => {
+          if (!isDragging) return;
+          const point = e.touches ? e.touches[0] : e;
+          currentX = point.clientX - startX;
+          currentY = point.clientY - startY;
+
+          // Apply transform
+          const rot = currentX * 0.08; // subtle tilt
+          card.style.transform = `translateX(${currentX}px) translateY(${currentY}px) rotate(${rot}deg)`;
+
+          // Show/hide action labels based on direction
+          const leftLabel = card.querySelector(".swipe-label-left");
+          const rightLabel = card.querySelector(".swipe-label-right");
+          const upLabel = card.querySelector(".swipe-label-up");
+
+          const absX = Math.abs(currentX);
+          const absY = Math.abs(currentY);
+
+          if (absY > absX && currentY < -30) {
+            // Swiping UP — show repo label
+            upLabel.style.opacity = Math.min(
+              1,
+              Math.abs(currentY) / THRESHOLD,
+            ).toString();
+            leftLabel.style.opacity = "0";
+            rightLabel.style.opacity = "0";
+          } else if (currentX < -30) {
+            // Swiping LEFT — show live label
+            leftLabel.style.opacity = Math.min(
+              1,
+              Math.abs(currentX) / THRESHOLD,
+            ).toString();
+            rightLabel.style.opacity = "0";
+            upLabel.style.opacity = "0";
+          } else if (currentX > 30) {
+            // Swiping RIGHT — show next label
+            rightLabel.style.opacity = Math.min(
+              1,
+              Math.abs(currentX) / THRESHOLD,
+            ).toString();
+            leftLabel.style.opacity = "0";
+            upLabel.style.opacity = "0";
+          } else {
+            leftLabel.style.opacity = "0";
+            rightLabel.style.opacity = "0";
+            upLabel.style.opacity = "0";
+          }
+        };
+
+        const onEnd = () => {
+          if (!isDragging) return;
+          isDragging = false;
+
+          const absX = Math.abs(currentX);
+          const absY = Math.abs(currentY);
+
+          if (absY > absX && currentY < -THRESHOLD) {
+            // UP swipe → open repo
+            ejectCard(card, 0, -900, -5);
+            if (project.repoUrl)
+              window.open(project.repoUrl, "_blank", "noopener");
+            advanceDeck();
+          } else if (currentX < -THRESHOLD) {
+            // LEFT swipe → open live
+            ejectCard(card, -900, -100, -20);
+            if (project.liveUrl)
+              window.open(project.liveUrl, "_blank", "noopener");
+            advanceDeck();
+          } else if (currentX > THRESHOLD) {
+            // RIGHT swipe → next project
+            ejectCard(card, 900, -100, 20);
+            advanceDeck();
+          } else {
+            // Snap back to centre
+            card.style.transition = "transform .4s cubic-bezier(.34,1.4,.64,1)";
+            card.style.transform = "";
+            card
+              .querySelectorAll(".swipe-label")
+              .forEach((l) => (l.style.opacity = "0"));
+          }
+
+          currentX = 0;
+          currentY = 0;
+        };
+
+        // Mouse events
+        card.addEventListener("mousedown", onStart);
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onEnd);
+
+        // Touch events
+        card.addEventListener("touchstart", onStart, { passive: true });
+        window.addEventListener("touchmove", onMove, { passive: true });
+        window.addEventListener("touchend", onEnd);
+      }
+
+      /** Animate card flying off screen */
+      function ejectCard(card, x, y, rot) {
+        card.style.setProperty("--eject-x", x + "px");
+        card.style.setProperty("--eject-y", y + "px");
+        card.style.setProperty("--eject-rot", rot + "deg");
+        card.style.transition = "none";
+        card.style.animation = "eject .45s cubic-bezier(.4,0,.9,.6) forwards";
+      }
+
+      /** Remove the top card from the deck and re-render */
+      function advanceDeck() {
+        swipeDeck.shift();
+        swipeIndex++;
+        updateSwipeProgress();
+
+        // Short delay so eject animation is visible before re-render
+        setTimeout(renderSwipeStack, 380);
+      }
+
+      function updateSwipeProgress() {
+        const remaining = swipeDeck.length;
+        const seen = swipeTotal - remaining;
+        document.getElementById("swipe-counter").textContent =
+          `${seen} / ${swipeTotal}`;
+        const pct = swipeTotal > 0 ? (seen / swipeTotal) * 100 : 0;
+        document.getElementById("progress-fill").style.width = pct + "%";
+      }
+
+      function showSwipeEmpty() {
+        document.getElementById("swipe-empty").classList.add("visible");
+        document.getElementById("swipe-progress").style.display = "none";
+      }
+
+      /**
+       * Keyboard controls for swipe view:
+       * ←  = left swipe (open live)
+       * →  = right swipe (next)
+       * ↑  = up swipe (open repo)
+       */
+      document.addEventListener("keydown", (e) => {
+        if (activeView !== "swipe" || swipeDeck.length === 0) return;
+        const project = swipeDeck[0];
+        const card = document.querySelector('.swipe-card[data-depth="0"]');
+        if (!card) return;
+
+        if (e.key === "ArrowLeft") {
+          ejectCard(card, -900, -100, -20);
+          if (project.liveUrl)
+            window.open(project.liveUrl, "_blank", "noopener");
+          advanceDeck();
+        } else if (e.key === "ArrowRight") {
+          ejectCard(card, 900, -100, 20);
+          advanceDeck();
+        } else if (e.key === "ArrowUp") {
+          ejectCard(card, 0, -900, -5);
+          if (project.repoUrl)
+            window.open(project.repoUrl, "_blank", "noopener");
+          advanceDeck();
+        }
+      });
+
+      // Replay button
+      document
+        .getElementById("replay-btn")
+        .addEventListener("click", initSwipe);
+
+      // ============================================================
+      // SECTION 6: VIEW SWITCHING
+      // ============================================================
+      function switchView(view) {
+        activeView = view;
+
+        // Save preference
+        localStorage.setItem("portfolio-view", view);
+
+        // Update nav buttons
+        document.querySelectorAll(".view-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === view);
+        });
+
+        // Show/hide view panels
+        document
+          .getElementById("grid-view")
+          .classList.toggle("active", view === "grid");
+        document
+          .getElementById("list-view")
+          .classList.toggle("active", view === "list");
+        document
+          .getElementById("swipe-view")
+          .classList.toggle("active", view === "swipe");
+
+        // Re-render
+        if (view === "grid") renderGrid();
+        else if (view === "list") renderList();
+        else if (view === "swipe") initSwipe();
+      }
+
+      // ============================================================
+      // SECTION 7: FILTER TAGS BAR
+      // ============================================================
+      function buildFilterBar() {
+        // Collect all unique tags across all projects
+        const tagSet = new Set();
+        allProjects.forEach((p) => p.tags.forEach((t) => tagSet.add(t)));
+        const tags = [...tagSet].sort();
+
+        const container = document.getElementById("filter-tags");
+        container.innerHTML = "";
+
+        tags.forEach((tag) => {
+          const btn = document.createElement("button");
+          btn.className = "tag-filter";
+          btn.textContent = tag;
+          btn.addEventListener("click", () => {
+            btn.classList.toggle("active");
+            if (activeTags.has(tag)) activeTags.delete(tag);
+            else activeTags.add(tag);
+            applyFilters();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      // ============================================================
+      // SECTION 8: SCROLL-TRIGGERED REVEAL (IntersectionObserver)
+      // ============================================================
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              revealObserver.unobserve(entry.target); // once is enough
+            }
+          });
+        },
+        { threshold: 0.08 },
+      );
+
+      /** Re-run after each render to observe newly added .reveal elements */
+      function setupReveal() {
+        document.querySelectorAll(".reveal:not(.visible)").forEach((el) => {
+          revealObserver.observe(el);
+        });
+      }
+
+      // ============================================================
+      // SECTION 9: HERO SECTION POPULATION
+      // ============================================================
+      function populateHero(cfg) {
+        // Update page title
+        document.title = cfg.name + " — Portfolio";
+
+        // Nav logo
+        const [first, ...rest] = cfg.name.split(" ");
+        document.getElementById("nav-name").innerHTML =
+          `${first} <span>${rest.join(" ")}</span>`;
+        document.getElementById("footer-name").textContent = cfg.name;
+
+        document.getElementById("hero-name").innerHTML =
+          `${first}<br><span class="line2">${rest.join(" ")}</span>`;
+
+        document.getElementById("hero-bio").textContent = cfg.bio;
+
+        // Social links
+        const linksEl = document.getElementById("hero-links");
+        const links = [
+          { label: "✉ Email", url: `mailto:${cfg.email}`, primary: true },
+          { label: "⌥ GitHub", url: cfg.github },
+          { label: "◈ LinkedIn", url: cfg.linkedin },
+        ];
+        links.forEach(({ label, url, primary }) => {
+          if (!url) return;
+          const a = document.createElement("a");
+          a.className = `hero-link${primary ? " primary" : ""}`;
+          a.href = url;
+          a.target = url.startsWith("mailto") ? "_self" : "_blank";
+          a.rel = "noopener";
+          a.textContent = label;
+          linksEl.appendChild(a);
+        });
+
+        // Floating contact button
+        document.getElementById("contact-fab").href = `mailto:${cfg.email}`;
+      }
+
+      // ============================================================
+      // SECTION 10: THEME TOGGLE
+      // ============================================================
+      function initTheme() {
+        const saved = localStorage.getItem("portfolio-theme") || "dark";
+        document.documentElement.dataset.theme = saved;
+      }
+
+      document.getElementById("theme-btn").addEventListener("click", () => {
+        const current = document.documentElement.dataset.theme;
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("portfolio-theme", next);
+      });
+
+      // ============================================================
+      // SECTION 11: SORT CONTROL
+      // ============================================================
+      document.getElementById("sort-select").addEventListener("change", (e) => {
+        sortMode = e.target.value;
+        applyFilters();
+      });
+
+      // ============================================================
+      // SECTION 12: VIEW TOGGLE BUTTONS
+      // ============================================================
+      document.querySelectorAll(".view-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+
+      // ============================================================
+      // SECTION 13: LOAD DATA & BOOTSTRAP
+      // ============================================================
+      async function init() {
+        // Restore theme first (before fetch, no flicker)
+        initTheme();
+
+        // Fetch the JSON data file
+        let data;
+        try {
+          const res = await fetch("projects.json");
+          if (!res.ok) throw new Error("Failed to load projects.json");
+          data = await res.json();
+        } catch (err) {
+          document.getElementById("hero-name").textContent =
+            "Error loading data";
+          document.getElementById("hero-bio").textContent =
+            "Could not fetch projects.json. Make sure you serve this from a local server.";
+          console.error(err);
+          return;
+        }
+
+        config = data.config;
+        allProjects = data.projects;
+
+        // Populate hero
+        populateHero(config);
+
+        // Build filter bar from all tags
+        buildFilterBar();
+
+        // Decide starting view:
+        // On mobile (< 640px) default to swipe; otherwise honour localStorage
+        const isMobile = window.innerWidth < 640;
+        const saved = localStorage.getItem("portfolio-view");
+        const startView = isMobile ? "swipe" : saved || "grid";
+
+        applyFilters(); // initial render with no active filters
+        switchView(startView);
+      }
+
+      // Kick everything off
+      init();
+    </script>
+  </body>
+</html>
